@@ -23,7 +23,7 @@ def test_convert_visiview_nd_init_task(nd_file):
         zarr_dir="/tmp/test_visiview_nd.zarr",
         input_options={
             "mode": "list",
-            "nd_file_list": [str(nd_file)],
+            "file_list": [str(nd_file)],
         },
         converter_options=ConverterOptions(
             grouping=PerFovGrouping(),

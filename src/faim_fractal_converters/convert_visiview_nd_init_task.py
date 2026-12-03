@@ -1,5 +1,5 @@
 from pathlib import Path
-from typing import Annotated, Any, Literal
+from typing import Any
 
 from loguru import logger
 from metamorph_mda_parser.nd import ImageFile, NdInfo
@@ -15,31 +15,10 @@ from ome_zarr_converters_tools import (
     setup_images_for_conversion,
     tiles_aggregation_pipeline,
 )
-from pydantic import BaseModel, Field, validate_call
+from pydantic import validate_call
 from tifffile import TiffFile
 
-DefaultConverterOptions = ConverterOptions()
-
-
-class FolderLoading(BaseModel):
-    """Load companion.ome files from folder."""
-
-    mode: Literal["folder"] = "folder"
-    folder_path: str
-    glob_pattern: str = "*.nd"
-
-
-class ListLoading(BaseModel):
-    """Load a list of specified Visiview .nd files."""
-
-    mode: Literal["list"] = "list"
-    nd_file_list: list[str]
-
-
-Loading = Annotated[
-    FolderLoading | ListLoading,
-    Field(discriminator="mode"),
-]
+from faim_fractal_converters._models import DefaultConverterOptions, Loading
 
 
 def _generate_channel_info_list(nd_info):
@@ -121,7 +100,7 @@ def convert_visiview_nd_init_task(
             raise FileNotFoundError(f"Input folder not found: {input_folder_path}")
         nd_file_list = sorted(input_folder_path.glob(input_options.glob_pattern))
     else:
-        nd_file_list = [Path(file_path) for file_path in input_options.nd_file_list]
+        nd_file_list = [Path(file_path) for file_path in input_options.file_list]
 
     if not nd_file_list:
         raise ValueError(

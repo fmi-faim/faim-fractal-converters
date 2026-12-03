@@ -7,7 +7,7 @@ dependencies = [
   "ome-zarr-converters-tools>=1.1.1,<2",
   "ome2xarray>=0.8.0,<0.9",
   "loguru>=0.7.3,<0.8",
-  "metamorph-mda-parser>=0.3.0,<0.4",
+  "metamorph-mda-parser>=0.4.0,<0.5",
   "cyclopts>=5.2.0,<6",
 ]
 dynamic = ["version"]
@@ -81,5 +81,5 @@ tifffile = ">=2026.3.3,<2027"
 s3fs = ">=2026.4.0,<2027"
 toml = ">=0.10.2,<0.11"
 tqdm = ">=4.68.2,<5"
-metamorph-mda-parser = ">=0.3.0,<0.4"
+metamorph-mda-parser = ">=0.4.0,<0.5"
 cyclopts = ">=5.2.0,<6"
