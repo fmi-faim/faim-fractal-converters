@@ -5,8 +5,8 @@ from cyclopts import App, Parameter
 from loguru import logger
 from ome_zarr_converters_tools import exec_compound_task
 
-from faim_fractal_converters.convert_visiview_init_task import (
-    convert_visiview_init_task,
+from faim_fractal_converters.convert_visiview_companion_init_task import (
+    convert_visiview_companion_init_task,
 )
 from faim_fractal_converters.convert_visiview_nd_init_task import (
     convert_visiview_nd_init_task,
@@ -59,16 +59,16 @@ def _convert(
             )
 
     if input_format == "companion":
-        init_task_fn = convert_visiview_init_task
+        init_task_fn = convert_visiview_companion_init_task
         input_options = {
             "mode": "list",
-            "ome_file_list": [path.as_posix() for path in input_files],
+            "file_list": [path.as_posix() for path in input_files],
         }
     else:
         init_task_fn = convert_visiview_nd_init_task
         input_options = {
             "mode": "list",
-            "nd_file_list": [path.as_posix() for path in input_files],
+            "file_list": [path.as_posix() for path in input_files],
         }
 
     updates = exec_compound_task(

@@ -3,8 +3,8 @@ from pathlib import Path
 import pytest
 
 from faim_fractal_converters import cli
-from faim_fractal_converters.convert_visiview_init_task import (
-    convert_visiview_init_task,
+from faim_fractal_converters.convert_visiview_companion_init_task import (
+    convert_visiview_companion_init_task,
 )
 from faim_fractal_converters.convert_visiview_nd_init_task import (
     convert_visiview_nd_init_task,
@@ -45,13 +45,13 @@ def test_companion_command_accepts_repeated_files(tmp_path, monkeypatch):
 
     assert calls == [
         {
-            "init_task_fn": convert_visiview_init_task,
+            "init_task_fn": convert_visiview_companion_init_task,
             "compute_task_fn": single_image_compute_task,
             "init_task_kwargs": {
                 "zarr_dir": zarr_dir.as_posix(),
                 "input_options": {
                     "mode": "list",
-                    "ome_file_list": [first_file.as_posix(), second_file.as_posix()],
+                    "file_list": [first_file.as_posix(), second_file.as_posix()],
                 },
             },
         }
@@ -85,7 +85,7 @@ def test_nd_command_uses_non_recursive_folder_input(tmp_path, monkeypatch):
                 "zarr_dir": zarr_dir.as_posix(),
                 "input_options": {
                     "mode": "list",
-                    "nd_file_list": [first_file.as_posix(), second_file.as_posix()],
+                    "file_list": [first_file.as_posix(), second_file.as_posix()],
                 },
             },
         }

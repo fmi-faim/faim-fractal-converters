@@ -1,10 +1,10 @@
 import re
 from pathlib import Path
-from typing import Annotated, Any, Literal
+from typing import Any
 
 from loguru import logger
 from ome2xarray import CompanionFile
-from ome_types.model import Channel
+from ome_types.model import Channel, Image
 from ome_zarr_converters_tools import (
     AcquisitionDetails,
     ChannelInfo,
@@ -17,32 +17,10 @@ from ome_zarr_converters_tools import (
     setup_images_for_conversion,
     tiles_aggregation_pipeline,
 )
-from pydantic import BaseModel, Field, validate_call
+from pydantic import BaseModel, validate_call
 
+from faim_fractal_converters._models import DefaultConverterOptions, Loading
 from faim_fractal_converters.utils import reverse_mapping
-
-DefaultConverterOptions = ConverterOptions()
-
-
-class FolderLoading(BaseModel):
-    """Load companion.ome files from folder."""
-
-    mode: Literal["folder"] = "folder"
-    folder_path: str
-    glob_pattern: str = "*.companion.ome"
-
-
-class ListLoading(BaseModel):
-    """Load a list of specified companion.ome files."""
-
-    mode: Literal["list"] = "list"
-    ome_file_list: list[str]
-
-
-Loading = Annotated[
-    FolderLoading | ListLoading,
-    Field(discriminator="mode"),
-]
 
 
 class SanitizingOptions(BaseModel):
@@ -67,7 +45,7 @@ def _generate_channel_info(channel: Channel):
     )
 
 
-def _generate_image_naming(image: Any) -> tuple[str, str]:
+def _generate_image_naming(image: Image) -> tuple[str, str]:
     """Get (Path, FOV name) from image metadata."""
     stage_label = getattr(image, "stage_label", None)
     if stage_label is None:
@@ -165,7 +143,7 @@ def tile_list_from_single_ome(
 
 
 @validate_call
-def convert_visiview_init_task(
+def convert_visiview_companion_init_task(
     *,
     # Fractal parameters
     zarr_dir: str,
@@ -207,7 +185,7 @@ def convert_visiview_init_task(
 
     # List loading mode
     elif input_options.mode == "list":
-        ome_file_list = [Path(f) for f in input_options.ome_file_list]
+        ome_file_list = [Path(f) for f in input_options.file_list]
 
     # Ensure non-empty file list
     if not ome_file_list:
@@ -255,5 +233,6 @@ if __name__ == "__main__":
     from fractal_task_tools.task_wrapper import run_fractal_task
 
     run_fractal_task(
-        task_function=convert_visiview_init_task, skip_logging_configuration=True
+        task_function=convert_visiview_companion_init_task,
+        skip_logging_configuration=True,
     )
