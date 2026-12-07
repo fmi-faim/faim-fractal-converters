@@ -2,12 +2,22 @@ from typing import Annotated, Literal
 
 from ome_zarr_converters_tools import (
     ConverterOptions,
+    FovBasedChunking,
+    NamedLevels,
+    OmeZarrOptions,
     PerFovGrouping,
 )
 from pydantic import BaseModel, Field
 
 DefaultConverterOptions = ConverterOptions(
     grouping=PerFovGrouping(),
+    omezarr_options=OmeZarrOptions(
+        levels=NamedLevels(level_names=["scale0", "scale1", "scale2", "scale3"]),
+        chunks=FovBasedChunking(
+            z_chunk=32,
+            t_chunk=16,
+        ),
+    ),
 )
 
 
