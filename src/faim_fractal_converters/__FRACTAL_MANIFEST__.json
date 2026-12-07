@@ -1360,13 +1360,18 @@
                 "chunks": {
                   "c_chunk": 1,
                   "mode": "Same as FOV",
-                  "t_chunk": 1,
+                  "t_chunk": 16,
                   "xy_scaling": "1",
-                  "z_chunk": 10
+                  "z_chunk": 32
                 },
                 "levels": {
-                  "mode": "Number of Levels",
-                  "num_levels": 5
+                  "level_names": [
+                    "scale0",
+                    "scale1",
+                    "scale2",
+                    "scale3"
+                  ],
+                  "mode": "Custom Names"
                 },
                 "ngff_version": "0.4",
                 "shards": {
@@ -3612,13 +3617,18 @@
                 "chunks": {
                   "c_chunk": 1,
                   "mode": "Same as FOV",
-                  "t_chunk": 1,
+                  "t_chunk": 16,
                   "xy_scaling": "1",
-                  "z_chunk": 10
+                  "z_chunk": 32
                 },
                 "levels": {
-                  "mode": "Number of Levels",
-                  "num_levels": 5
+                  "level_names": [
+                    "scale0",
+                    "scale1",
+                    "scale2",
+                    "scale3"
+                  ],
+                  "mode": "Custom Names"
                 },
                 "ngff_version": "0.4",
                 "shards": {
@@ -5869,13 +5879,18 @@
                 "chunks": {
                   "c_chunk": 1,
                   "mode": "Same as FOV",
-                  "t_chunk": 1,
+                  "t_chunk": 16,
                   "xy_scaling": "1",
-                  "z_chunk": 10
+                  "z_chunk": 32
                 },
                 "levels": {
-                  "mode": "Number of Levels",
-                  "num_levels": 5
+                  "level_names": [
+                    "scale0",
+                    "scale1",
+                    "scale2",
+                    "scale3"
+                  ],
+                  "mode": "Custom Names"
                 },
                 "ngff_version": "0.4",
                 "shards": {
