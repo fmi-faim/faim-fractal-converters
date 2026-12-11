@@ -7,7 +7,6 @@ from ome_zarr_converters_tools import (
     AcquisitionDetails,
     ChannelInfo,
     ConverterOptions,
-    DefaultImageLoader,
     ImplementedFilters,
     OverwriteMode,
     SingleImage,
@@ -18,6 +17,7 @@ from ome_zarr_converters_tools import (
 from pydantic import validate_call
 from tifffile import TiffFile
 
+from faim_fractal_converters._loader import SkipZImageLoader
 from faim_fractal_converters._models import DefaultConverterOptions, Loading
 
 
@@ -39,6 +39,7 @@ def _get_xy_pixel_size(tile: ImageFile) -> float:
 
 def tile_list_from_single_nd(
     nd_path: Path,
+    skip_first_z_slices: int = 0,
 ) -> list[Tile]:
     nd_info = NdInfo.from_path(nd_path, fix_decimal_comma=True)
     tile_files = nd_info.get_tiles()
@@ -58,6 +59,14 @@ def tile_list_from_single_nd(
         with TiffFile(tile_file.path) as stk:
             shape = stk.pages[0].shape
             stage_position = stk.stk_metadata["StagePosition"]
+        # Adjust z-length when skipping slices
+        z_length = max(0, nd_info.n_z_steps - skip_first_z_slices)
+        if z_length <= 0:
+            logger.warning(
+                f"Tile {tile_file.path.name} has {nd_info.n_z_steps} z-steps "
+                f"but skip_first_z_slices={skip_first_z_slices}; skipping"
+            )
+            continue
         tiles.append(
             Tile(
                 fov_name=f"s{tile_file.position}",
@@ -68,13 +77,14 @@ def tile_list_from_single_nd(
                 start_t=tile_file.time,
                 length_x=shape[1],
                 length_y=shape[0],
-                length_z=nd_info.n_z_steps,
+                length_z=z_length,
                 length_c=1,
                 length_t=1,
                 attributes={},
                 collection=collection,
-                image_loader=DefaultImageLoader(
+                image_loader=SkipZImageLoader(
                     file_path=tile_file.path.as_posix(),
+                    skip_z=skip_first_z_slices,
                 ),
                 acquisition_details=acquisition_details,
             )
@@ -88,10 +98,30 @@ def convert_visiview_nd_init_task(
     *,
     zarr_dir: str,
     input_options: Loading,
+    skip_first_z_slices: int = 0,
     converter_options: ConverterOptions = DefaultConverterOptions,
     filters: list[ImplementedFilters] | None = None,
 ) -> dict[str, list[dict[str, Any]]]:
-    """Initialization task for Visiview .nd files."""
+    """Initialization task for Visiview .nd files.
+
+    Parameters
+    ----------
+    zarr_dir : str
+        Directory where the output Zarr files will be stored.
+    input_options : Loading
+        Options for loading the input data.
+    skip_first_z_slices : int, optional
+        Number of z-slices to skip from the beginning of each z-stack, by default 0.
+    converter_options : ConverterOptions, optional
+        Options for the conversion process, by default DefaultConverterOptions.
+    filters : list[ImplementedFilters] | None, optional
+        List of filters to apply during conversion, by default None.
+
+    Returns
+    -------
+    dict[str, list[dict[str, Any]]]
+        Dictionary containing the parallelization list for the conversion task.
+    """
     converter_options = ConverterOptions.model_validate(converter_options)
 
     if input_options.mode == "folder":
@@ -117,7 +147,11 @@ def convert_visiview_nd_init_task(
     tiles = []
     for nd_file_path in nd_file_list:
         logger.info(f"Generating tile list for {nd_file_path.name}")
-        tiles.extend(tile_list_from_single_nd(nd_path=nd_file_path))
+        tiles.extend(
+            tile_list_from_single_nd(
+                nd_path=nd_file_path, skip_first_z_slices=skip_first_z_slices
+            )
+        )
 
     logger.info(f"Aggregating {len(tiles)} tiles ...")
     tiled_images = tiles_aggregation_pipeline(

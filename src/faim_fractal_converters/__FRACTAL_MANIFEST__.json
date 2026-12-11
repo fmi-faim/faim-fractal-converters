@@ -954,6 +954,7 @@
             "type": "object"
           },
           "SanitizingOptions": {
+            "description": "Restore all timepoints in the metadata for Visiview companion files.",
             "properties": {
               "channel_mapping": {
                 "anyOf": [
@@ -977,8 +978,7 @@
               }
             },
             "title": "SanitizingOptions",
-            "type": "object",
-            "description": "Missing description for SanitizingOptions."
+            "type": "object"
           },
           "Scalings": {
             "description": "Scaling factor applied to the field of view size to get the chunk size.",
@@ -1328,6 +1328,12 @@
             ],
             "title": "Input Options",
             "description": "Options for loading the input data."
+          },
+          "skip_first_z_slices": {
+            "default": 0,
+            "title": "Skip First Z Slices",
+            "type": "integer",
+            "description": "Number of z-slices to skip from the beginning of each z-stack, by default 0."
           },
           "sanitizing_options": {
             "anyOf": [
@@ -3578,7 +3584,7 @@
           "zarr_dir": {
             "title": "Zarr Dir",
             "type": "string",
-            "description": "Missing description"
+            "description": "Directory where the output Zarr files will be stored."
           },
           "input_options": {
             "discriminator": {
@@ -3597,7 +3603,13 @@
               }
             ],
             "title": "Input Options",
-            "description": "Missing description"
+            "description": "Options for loading the input data."
+          },
+          "skip_first_z_slices": {
+            "default": 0,
+            "title": "Skip First Z Slices",
+            "type": "integer",
+            "description": "Number of z-slices to skip from the beginning of each z-stack, by default 0."
           },
           "converter_options": {
             "$ref": "#/$defs/ConverterOptions",
@@ -3649,7 +3661,7 @@
               }
             },
             "title": "Converter Options",
-            "description": "Missing description"
+            "description": "Options for the conversion process, by default DefaultConverterOptions."
           },
           "filters": {
             "anyOf": [
@@ -3703,7 +3715,7 @@
             ],
             "default": null,
             "title": "Filters",
-            "description": "Missing description"
+            "description": "List of filters to apply during conversion, by default None."
           }
         },
         "required": [
@@ -5835,7 +5847,7 @@
           "zarr_dir": {
             "title": "Zarr Dir",
             "type": "string",
-            "description": "Missing description"
+            "description": "Directory where the output Zarr files will be stored."
           },
           "input_options": {
             "discriminator": {
@@ -5854,12 +5866,18 @@
               }
             ],
             "title": "Input Options",
-            "description": "Missing description"
+            "description": "Options for loading the input data."
           },
           "pixel_size": {
             "title": "Pixel Size",
             "type": "number",
-            "description": "Missing description"
+            "description": "Pixel size in physical units."
+          },
+          "skip_first_z_slices": {
+            "default": 0,
+            "title": "Skip First Z Slices",
+            "type": "integer",
+            "description": "Number of z-slices to skip from the beginning of each z-stack, by default 0."
           },
           "converter_options": {
             "$ref": "#/$defs/ConverterOptions",
@@ -5911,7 +5929,7 @@
               }
             },
             "title": "Converter Options",
-            "description": "Missing description"
+            "description": "Options for the conversion process, by default DefaultConverterOptions."
           },
           "filters": {
             "anyOf": [
@@ -5965,7 +5983,7 @@
             ],
             "default": null,
             "title": "Filters",
-            "description": "Missing description"
+            "description": "List of filters to apply during conversion, by default None."
           }
         },
         "required": [
