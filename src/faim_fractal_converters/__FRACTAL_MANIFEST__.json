@@ -434,6 +434,7 @@
             "type": "object"
           },
           "FolderLoading": {
+            "additionalProperties": false,
             "description": "Load files from folder.",
             "properties": {
               "mode": {
@@ -602,6 +603,7 @@
             "type": "object"
           },
           "ListLoading": {
+            "additionalProperties": false,
             "description": "Load a list of specified files.",
             "properties": {
               "mode": {
@@ -954,6 +956,7 @@
             "type": "object"
           },
           "SanitizingOptions": {
+            "additionalProperties": false,
             "description": "Restore all timepoints in the metadata for Visiview companion files.",
             "properties": {
               "channel_mapping": {
@@ -2737,6 +2740,7 @@
             "type": "object"
           },
           "FolderLoading": {
+            "additionalProperties": false,
             "description": "Load files from folder.",
             "properties": {
               "mode": {
@@ -2905,6 +2909,7 @@
             "type": "object"
           },
           "ListLoading": {
+            "additionalProperties": false,
             "description": "Load a list of specified files.",
             "properties": {
               "mode": {
@@ -5000,6 +5005,7 @@
             "type": "object"
           },
           "FolderLoading": {
+            "additionalProperties": false,
             "description": "Load files from folder.",
             "properties": {
               "mode": {
@@ -5168,6 +5174,7 @@
             "type": "object"
           },
           "ListLoading": {
+            "additionalProperties": false,
             "description": "Load a list of specified files.",
             "properties": {
               "mode": {

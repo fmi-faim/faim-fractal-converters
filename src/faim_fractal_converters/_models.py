@@ -6,8 +6,9 @@ from ome_zarr_converters_tools import (
     NamedLevels,
     OmeZarrOptions,
     PerFovGrouping,
+    UserFacingModel,
 )
-from pydantic import BaseModel, Field
+from pydantic import Field
 
 DefaultConverterOptions = ConverterOptions(
     grouping=PerFovGrouping(),
@@ -21,7 +22,7 @@ DefaultConverterOptions = ConverterOptions(
 )
 
 
-class FolderLoading(BaseModel):
+class FolderLoading(UserFacingModel):
     """Load files from folder."""
 
     mode: Literal["folder"] = "folder"
@@ -29,7 +30,7 @@ class FolderLoading(BaseModel):
     glob_pattern: str
 
 
-class ListLoading(BaseModel):
+class ListLoading(UserFacingModel):
     """Load a list of specified files."""
 
     mode: Literal["list"] = "list"
