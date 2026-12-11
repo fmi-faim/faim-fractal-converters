@@ -13,17 +13,21 @@ from ome_zarr_converters_tools import (
     OverwriteMode,
     SingleImage,
     Tile,
+    UserFacingModel,
     setup_images_for_conversion,
     tiles_aggregation_pipeline,
 )
-from pydantic import BaseModel, validate_call
+from pydantic import validate_call
 
 from faim_fractal_converters._loader import SkipZImageLoader
-from faim_fractal_converters._models import DefaultConverterOptions, Loading
+from faim_fractal_converters._models import (
+    DefaultConverterOptions,
+    Loading,
+)
 from faim_fractal_converters.utils import reverse_mapping
 
 
-class SanitizingOptions(BaseModel):
+class SanitizingOptions(UserFacingModel):
     """Restore all timepoints in the metadata for Visiview companion files.
 
     When moving files (e.g. timepoints) during acquisition,
