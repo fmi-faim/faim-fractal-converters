@@ -7,7 +7,6 @@ from ome_zarr_converters_tools import (
     AcquisitionDetails,
     ChannelInfo,
     ConverterOptions,
-    DefaultImageLoader,
     ImplementedFilters,
     OverwriteMode,
     SingleImage,
@@ -18,6 +17,7 @@ from ome_zarr_converters_tools import (
 from pydantic import validate_call
 from tifffile import TiffFile
 
+from faim_fractal_converters._loader import SkipZImageLoader
 from faim_fractal_converters._models import DefaultConverterOptions, Loading
 
 
@@ -40,6 +40,7 @@ def _get_xy_pixel_size(tile: ImageFile) -> float:
 def tile_list_from_single_nd(
     nd_path: Path,
     pixel_size: float,
+    skip_first_z_slices: int = 0,
 ) -> list[Tile]:
     nd_info = NdInfo.from_path(
         nd_path, fix_decimal_comma=True, remove_suffix=".nd.backup"
@@ -65,6 +66,14 @@ def tile_list_from_single_nd(
             continue
         with TiffFile(compressed_tif_path) as tif:
             shape = tif.pages[0].shape
+        # Adjust z-length when skipping slices
+        z_length = max(0, nd_info.n_z_steps - skip_first_z_slices)
+        if z_length <= 0:
+            logger.warning(
+                f"Tile {compressed_tif_path.name} has {nd_info.n_z_steps} z-steps "
+                f"but skip_first_z_slices={skip_first_z_slices}; skipping"
+            )
+            continue
         tiles.append(
             Tile(
                 fov_name=f"s{position_index}",
@@ -75,13 +84,14 @@ def tile_list_from_single_nd(
                 start_t=tile_file.time,
                 length_x=shape[1],
                 length_y=shape[0],
-                length_z=nd_info.n_z_steps,
+                length_z=z_length,
                 length_c=1,
                 length_t=1,
                 attributes={},
                 collection=collection,
-                image_loader=DefaultImageLoader(
+                image_loader=SkipZImageLoader(
                     file_path=compressed_tif_path.as_posix(),
+                    skip_z=skip_first_z_slices,
                 ),
                 acquisition_details=acquisition_details,
             )
@@ -96,10 +106,32 @@ def convert_visiview_compressed_tif_init_task(
     zarr_dir: str,
     input_options: Loading,
     pixel_size: float,
+    skip_first_z_slices: int = 0,
     converter_options: ConverterOptions = DefaultConverterOptions,
     filters: list[ImplementedFilters] | None = None,
 ) -> dict[str, list[dict[str, Any]]]:
-    """Initialization task for legacy converted .nd.backup and compressed .tif files."""
+    """Initialization task for legacy converted .nd.backup and compressed .tif files.
+
+    Parameters
+    ----------
+    zarr_dir : str
+        Directory where the output Zarr files will be stored.
+    input_options : Loading
+        Options for loading the input data.
+    pixel_size : float
+        Pixel size in physical units.
+    skip_first_z_slices : int, optional
+        Number of z-slices to skip from the beginning of each z-stack, by default 0.
+    converter_options : ConverterOptions, optional
+        Options for the conversion process, by default DefaultConverterOptions.
+    filters : list[ImplementedFilters] | None, optional
+        List of filters to apply during conversion, by default None.
+
+    Returns
+    -------
+    dict[str, list[dict[str, Any]]]
+        Dictionary containing the parallelization list for the conversion task.
+    """
     converter_options = ConverterOptions.model_validate(converter_options)
 
     if input_options.mode == "folder":
@@ -129,6 +161,7 @@ def convert_visiview_compressed_tif_init_task(
             tile_list_from_single_nd(
                 nd_path=nd_file_path,
                 pixel_size=pixel_size,
+                skip_first_z_slices=skip_first_z_slices,
             )
         )
 

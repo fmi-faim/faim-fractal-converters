@@ -9,7 +9,6 @@ from ome_zarr_converters_tools import (
     AcquisitionDetails,
     ChannelInfo,
     ConverterOptions,
-    DefaultImageLoader,
     ImplementedFilters,
     OverwriteMode,
     SingleImage,
@@ -19,11 +18,29 @@ from ome_zarr_converters_tools import (
 )
 from pydantic import BaseModel, validate_call
 
+from faim_fractal_converters._loader import SkipZImageLoader
 from faim_fractal_converters._models import DefaultConverterOptions, Loading
 from faim_fractal_converters.utils import reverse_mapping
 
 
 class SanitizingOptions(BaseModel):
+    """Restore all timepoints in the metadata for Visiview companion files.
+
+    When moving files (e.g. timepoints) during acquisition,
+    the companion file metadata may not reflect the actual timepoints.
+    This option ensures that all timepoints are restored correctly in the metadata.
+
+    Optionally, provide a channel mapping to restore the correct channel order.
+
+    Parameters
+    ----------
+    channel_mapping : dict[int, str] | None
+        Mapping from channel indices to channel names.
+        Use this to restore channel order for corrupt companion files.
+    tf2_extension : bool
+        Set this to True if the acuisition uses the .tf2 extension.
+    """
+
     channel_mapping: dict[int, str] | None = None
     tf2_extension: bool = False
 
@@ -66,6 +83,7 @@ def _generate_image_naming(image: Image) -> tuple[str, str]:
 def tile_list_from_single_ome(
     companion_ome_path: Path,
     sanitizing_options: SanitizingOptions | None = None,
+    skip_first_z_slices: int = 0,
 ) -> list[Tile]:
     companion = CompanionFile(companion_ome_path)
     ome = companion.get_ome_metadata()
@@ -118,23 +136,32 @@ def tile_list_from_single_ome(
             # Add Tile for current file and (t, c) pair, using the first z value to get the position
             (t, c), z_list = next(iter(tc_map.items()))
             first_z = z_list[0]
+            # Adjust z-coordinates when skipping slices
+            skipped_z_list = z_list[skip_first_z_slices:]
+            if not skipped_z_list:
+                logger.warning(
+                    f"File {filename} has {len(z_list)} z-slices but skip_first_z_slices={skip_first_z_slices}; skipping"
+                )
+                continue
+            first_z_in_range = skipped_z_list[0]
             tiles.append(
                 Tile(
                     fov_name=fov_name,
                     start_x=plane_position_dict[(t, c, first_z)][0],
                     start_y=plane_position_dict[(t, c, first_z)][1],
-                    start_z=plane_position_dict[(t, c, first_z)][2],
+                    start_z=plane_position_dict[(t, c, first_z_in_range)][2],
                     start_c=c,
                     start_t=t,
                     length_x=image.pixels.size_x,
                     length_y=image.pixels.size_y,
-                    length_z=len(z_list),
+                    length_z=len(skipped_z_list),
                     length_c=1,
                     length_t=1,
                     attributes={},
                     collection=collection,
-                    image_loader=DefaultImageLoader(
+                    image_loader=SkipZImageLoader(
                         file_path=(companion._data_folder / filename).as_posix(),
+                        skip_z=skip_first_z_slices,
                     ),
                     acquisition_details=acquisition_details,
                 )
@@ -150,6 +177,7 @@ def convert_visiview_companion_init_task(
     # Task parameters
     # companion_ome_file: str,
     input_options: Loading,
+    skip_first_z_slices: int = 0,
     sanitizing_options: SanitizingOptions | None = None,
     converter_options: ConverterOptions = DefaultConverterOptions,
     filters: list[ImplementedFilters] | None = None,
@@ -162,6 +190,8 @@ def convert_visiview_companion_init_task(
         Directory where the output Zarr files will be stored.
     input_options : Loading
         Options for loading the input data.
+    skip_first_z_slices : int, optional
+        Number of z-slices to skip from the beginning of each z-stack, by default 0.
     sanitizing_options : SanitizingOptions | None, optional
         Restore metadata for all timepoints, and additional sanitization options.
     converter_options : ConverterOptions, optional
@@ -208,6 +238,7 @@ def convert_visiview_companion_init_task(
             tile_list_from_single_ome(
                 companion_ome_path=companion_ome_path,
                 sanitizing_options=sanitizing_options,
+                skip_first_z_slices=skip_first_z_slices,
             )
         )
 
