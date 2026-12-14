@@ -5,12 +5,13 @@ import time
 from loguru import logger
 from ome_zarr_converters_tools import (
     ConvertParallelInitArgs,
-    DefaultImageLoader,
     ImageListUpdateDict,
     SingleImage,
     generic_compute_task,
 )
 from pydantic import validate_call
+
+from faim_fractal_converters._loader import SkipZImageLoader
 
 
 @validate_call
@@ -31,7 +32,7 @@ def single_image_compute_task(
         zarr_url=zarr_url,
         init_args=init_args,
         collection_type=SingleImage,
-        image_loader_type=DefaultImageLoader,
+        image_loader_type=SkipZImageLoader,
     )
     zarr_output = img_list_update["image_list_updates"][0]["zarr_url"]
     run_time = time.time() - timer
