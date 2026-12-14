@@ -16,7 +16,7 @@
       },
       "meta_parallel": {
         "cpus_per_task": 1,
-        "mem": 12000
+        "mem": 72000
       },
       "args_schema_non_parallel": {
         "$defs": {
@@ -2322,7 +2322,7 @@
       },
       "meta_parallel": {
         "cpus_per_task": 1,
-        "mem": 12000
+        "mem": 72000
       },
       "args_schema_non_parallel": {
         "$defs": {
@@ -4587,7 +4587,7 @@
       },
       "meta_parallel": {
         "cpus_per_task": 1,
-        "mem": 12000
+        "mem": 72000
       },
       "args_schema_non_parallel": {
         "$defs": {

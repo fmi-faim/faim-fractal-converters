@@ -15,7 +15,7 @@ TASK_LIST = [
         executable_init="convert_visiview_companion_init_task.py",
         executable="single_image_compute_task.py",
         meta_init={"cpus_per_task": 1, "mem": 12000},
-        meta={"cpus_per_task": 1, "mem": 12000},
+        meta={"cpus_per_task": 1, "mem": 72000},
         category="Conversion",
         tags=[
             "Visiview",
@@ -26,7 +26,7 @@ TASK_LIST = [
         executable_init="convert_visiview_nd_init_task.py",
         executable="single_image_compute_task.py",
         meta_init={"cpus_per_task": 1, "mem": 12000},
-        meta={"cpus_per_task": 1, "mem": 12000},
+        meta={"cpus_per_task": 1, "mem": 72000},
         category="Conversion",
         tags=[
             "Visiview",
@@ -37,7 +37,7 @@ TASK_LIST = [
         executable_init="convert_visiview_compressed_tif_init_task.py",
         executable="single_image_compute_task.py",
         meta_init={"cpus_per_task": 1, "mem": 12000},
-        meta={"cpus_per_task": 1, "mem": 12000},
+        meta={"cpus_per_task": 1, "mem": 72000},
         category="Conversion",
         tags=[
             "Visiview",
