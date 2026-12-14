@@ -72,7 +72,7 @@ def tile_list_from_single_nd(
                 fov_name=f"s{tile_file.position}",
                 start_x=float(stage_position[0][0]),
                 start_y=float(stage_position[0][1]),
-                start_z=0,
+                start_z=skip_first_z_slices * nd_info.z_step_size,
                 start_c=tile_file.channel,
                 start_t=tile_file.time,
                 length_x=shape[1],
