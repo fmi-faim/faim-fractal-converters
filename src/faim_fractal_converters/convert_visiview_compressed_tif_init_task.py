@@ -76,7 +76,7 @@ def tile_list_from_single_nd(
             continue
         tiles.append(
             Tile(
-                fov_name=f"s{position_index}",
+                fov_name=f"s{position_index + 1}",
                 start_x=position_index * shape[-1] * pixel_size,
                 start_y=0.0,
                 start_z=skip_first_z_slices * nd_info.z_step_size,
